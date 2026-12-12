@@ -8,8 +8,9 @@
 :root{--bg:#0e0f11;--panel:#17191d;--cell:#1b1e23;--line:#2c3037;--box:#6b7280;--txt:#e8eaed;--mut:#8b919b;--acc:#7dd3c0;--accb:rgba(125,211,192,.22);--peer:#22262c;--same:rgba(125,211,192,.14);--given:#f3f4f6;--user:#7dd3c0;--err:#ff6b6b;--errb:rgba(255,107,107,.18)}
 [data-theme=light]{--bg:#f1efe9;--panel:#fff;--cell:#fbfaf7;--line:#d9d6cd;--box:#4b5563;--txt:#1f2328;--mut:#6b7280;--acc:#0f766e;--accb:rgba(15,118,110,.22);--peer:#eeece5;--same:rgba(15,118,110,.14);--given:#111827;--user:#0f766e;--err:#d92d20;--errb:rgba(217,45,32,.14)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body,.cell{touch-action:manipulation} /* no double-tap zoom while tapping cells quickly; scrolling and pinch still work */
 html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;transition:background .3s,color .3s}
-body{min-height:100vh;padding:max(14px,env(safe-area-inset-top)) 12px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+body{min-height:100vh;padding:max(14px,env(safe-area-inset-top)) 12px calc(86px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;user-select:none}
 header{width:100%;max-width:880px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
 h1{margin:0;font-size:1.5rem;font-weight:700;letter-spacing:.02em}
@@ -19,11 +20,12 @@ h1 span{color:var(--acc)}
 .chip b{color:var(--txt);font-weight:600}
 .game{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;width:100%;max-width:880px}
 .boardwrap{position:relative;width:min(94vw,500px);aspect-ratio:1}
-#board{width:100%;height:100%;display:grid;grid-template-columns:repeat(9,1fr);border:3px solid var(--box);border-radius:12px;overflow:hidden;background:var(--line);gap:1px;box-shadow:0 20px 60px rgba(0,0,0,.35);transition:filter .3s}
+#board,#preview{width:100%;height:100%;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));border:3px solid var(--box);border-radius:12px;overflow:hidden;background:var(--line);gap:1px;box-shadow:0 20px 60px rgba(0,0,0,.35);transition:filter .3s}
 #board.paused{filter:blur(14px);pointer-events:none}
 .cell{position:relative;background:var(--cell);display:flex;align-items:center;justify-content:center;font-size:clamp(1.1rem,5.4vw,1.9rem);cursor:pointer;transition:background .15s,color .15s;color:var(--user);font-weight:500}
 .cell:hover{background:var(--peer)}
-.cell.br{margin-right:2px}.cell.bb{margin-bottom:2px}
+.cell.br{border-right:2px solid var(--box)}.cell.bb{border-bottom:2px solid var(--box)}
+[hidden]{display:none!important}
 .cell.peer{background:var(--peer)}
 .cell.same{background:var(--same)}
 .cell.sel{background:var(--accb);box-shadow:inset 0 0 0 2px var(--acc)}
@@ -75,43 +77,170 @@ h1 span{color:var(--acc)}
 .stgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
 .stgrid div{background:var(--bg);border-radius:12px;padding:12px}
 .stgrid b{display:block;font-size:1.4rem;color:var(--acc)}.stgrid span{font-size:.78rem;color:var(--mut)}
+
+.page{display:none;width:100%;max-width:880px}
+.page.on{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.ingame #nav{display:none}body.ingame{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.phead{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.phead h2{margin:0;font-size:1.4rem}
+.ib{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:42px;height:42px;font-size:1.15rem;display:grid;place-items:center;transition:border-color .15s,transform .12s}
+.ib:hover{border-color:var(--rk,var(--acc))}.ib:active{transform:scale(.93)}
+#preview{width:min(86vw,380px);height:auto;aspect-ratio:1;margin:0 auto 20px;opacity:.95}
+#preview .cell{pointer-events:none;font-size:clamp(.9rem,4.2vw,1.35rem)}
+.center{display:flex;flex-direction:column;align-items:center;gap:12px}
+.dd{position:relative;width:min(86vw,300px)}
+.dd>button{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 16px;font-size:1rem}
+.dd>button i{font-style:normal;color:var(--mut);transition:transform .2s}.dd.open>button i{transform:rotate(180deg)}
+.dd ul{display:none;position:absolute;left:0;right:0;bottom:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;z-index:5;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.dd.open ul{display:block;animation:pop .15s ease}
+.dd li{padding:11px 12px;border-radius:9px;cursor:pointer;display:flex;justify-content:space-between}
+.dd li:hover{background:var(--peer)}.dd li.on{color:var(--acc);font-weight:600}.dd li small{color:var(--mut)}
+.cta{width:min(86vw,300px);padding:16px;border:0;border-radius:16px;font-size:1.15rem;font-weight:700;background:var(--acc);color:var(--bg);box-shadow:0 0 24px var(--accb);transition:transform .12s,box-shadow .2s}
+.cta:hover{box-shadow:0 0 34px var(--acc)}.cta:active{transform:scale(.97)}
+#nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);z-index:10}
+#nav button{flex:1;max-width:150px;background:none;border:0;border-radius:12px;padding:8px 0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.75rem;transition:color .2s,background .2s}
+#nav button span{font-size:1.25rem;line-height:1}
+#nav button.on{color:var(--rk);background:color-mix(in srgb,var(--rk) 14%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--rk) 25%,transparent)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.hero{display:flex;gap:14px;align-items:center}
+.emb{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;font-weight:700;background:var(--cell);border:3px solid var(--rk);box-shadow:0 0 18px color-mix(in srgb,var(--rk) 40%,transparent);flex:none}
+.hero b{font-size:1.15rem}.hero small{display:block;color:var(--mut)}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:12px 0 4px}
+.bar i{display:block;height:100%;background:var(--rk);border-radius:9px;transition:width .6s ease}
+.rk{display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:center;padding:12px 14px;margin-bottom:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.rk .dot{height:100%;min-height:36px;border-radius:6px;background:var(--c)}
+.rk b{display:block}.rk small{color:var(--mut)}.rk .sp{text-align:right;font-variant-numeric:tabular-nums}
+.rk.cur{border-color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 30%,transparent)}
+.rk.cur::after{content:"You are here";grid-column:2/4;font-size:.75rem;color:var(--c)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
+.tabs button{flex:1;white-space:nowrap;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:.88rem;color:var(--mut);transition:.2s}
+.tabs button.on{color:var(--bg);background:var(--acc);border-color:var(--acc);font-weight:600}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.kv div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}.kv b{display:block;font-size:1.25rem;color:var(--acc)}.kv span{font-size:.78rem;color:var(--mut)}
+.bt{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--line);color:var(--mut)}.bt:last-child{border:0}
+.fld{display:flex;gap:8px;margin-top:10px}
+.fld input{flex:1;min-width:0;background:var(--cell);border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:var(--txt);font:inherit}
+.fld .btn{flex-direction:row;padding:0 16px}
+.seg{display:flex;gap:6px;margin-top:10px}.seg button{flex:1;background:var(--cell);border:1px solid var(--line);border-radius:12px;padding:11px;transition:.2s}.seg button.on{border-color:var(--acc);color:var(--acc);background:var(--accb)}
+.mut{color:var(--mut);font-size:.85rem;line-height:1.5}
+
+#pg-game.on{display:flex;flex-direction:column;height:100dvh;max-width:none;padding:max(6px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom))}
+body.ingame{padding:0;overflow:hidden}body.ingame #toast{bottom:auto;top:max(60px,env(safe-area-inset-top))}
+#gtop{position:relative;display:flex;align-items:center;justify-content:space-between;height:48px;flex:none}
+#gtop .gr{display:flex;gap:8px}
+#clock{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:1.5rem;font-variant-numeric:tabular-nums;pointer-events:none}
+#ginfo{display:flex;justify-content:center;gap:8px;margin:2px 0 8px;flex:none}
+#gmid{flex:1;min-height:0;display:flex;gap:10px}
+#gmid[data-dock=top],#gmid[data-dock=bottom]{flex-direction:column}
+#gmid[data-dock=left],#gmid[data-dock=right]{flex-direction:row}
+#gmid[data-dock=top] #tb,#gmid[data-dock=left] #tb{order:-1}
+#bwrap{flex:1;min-width:0;min-height:0;container-type:size;display:grid;place-items:center}
+.bsq{position:relative;width:min(100cqw,100cqh,720px);height:min(100cqw,100cqh,720px)}
+#board .cell{font-size:clamp(1rem,calc(min(100cqw,100cqh,720px)*.058),3rem)}
+#board .notes{font-size:clamp(.5rem,calc(min(100cqw,100cqh,720px)*.021),.9rem)}
+#tb{flex:none;display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:auto;align-self:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#gmid[data-dock=top] #tb,#gmid[data-dock=bottom] #tb{width:min(100%,480px)}
+#gmid[data-dock=left] #tb,#gmid[data-dock=right] #tb{max-height:100%;width:124px}
+#grip{touch-action:none;cursor:grab;background:var(--cell);border:1px solid var(--line);border-radius:10px;color:var(--mut);height:24px;font-size:.8rem;letter-spacing:2px;transition:border-color .15s}
+#grip:hover,#grip:focus-visible{border-color:var(--acc)}#grip:active{cursor:grabbing}
+#tb .tools{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#tb .btn{padding:6px 2px;min-height:48px}
+#tb .num{flex-direction:row;justify-content:center;gap:4px;padding:0;min-height:48px;font-size:1.4rem}
+#tb .num small{font-size:.62rem;margin:0}
+#tb .pad{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#tb .num.x{font-size:1.5rem}
+#gmid[data-dock=left] .tools,#gmid[data-dock=right] .tools{grid-template-columns:1fr}
+#gmid[data-dock=left] .lb,#gmid[data-dock=right] .lb{display:none}
+#gmid[data-dock=left] .pad,#gmid[data-dock=right] .pad{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto);grid-auto-flow:column}
+#gmid[data-dock=left] #tb .num,#gmid[data-dock=right] #tb .num{flex-direction:column;gap:0;font-size:1.25rem}
+#dz{position:fixed;inset:0;pointer-events:none;z-index:40;display:none}#dz.on{display:block}
+#dz i{position:absolute;background:var(--accb);border:2px dashed var(--acc);border-radius:14px;opacity:.3;transition:opacity .15s}
+#dz i.hot{opacity:1}
+#dz i[data-s=top]{left:8px;right:8px;top:8px;height:90px}#dz i[data-s=bottom]{left:8px;right:8px;bottom:8px;height:90px}
+#dz i[data-s=left]{top:8px;bottom:8px;left:8px;width:90px}#dz i[data-s=right]{top:8px;bottom:8px;right:8px;width:90px}
+#ghost{position:fixed;z-index:41;pointer-events:none;padding:10px 16px;border-radius:12px;background:var(--acc);color:var(--bg);font-weight:700;transform:translate(-50%,-50%);display:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}.bd{text-align:left;color:var(--txt)}.bdr{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line)}
+.bdr b{font-variant-numeric:tabular-nums}.bdr.tot{border:0;font-size:1.15rem;color:var(--acc);padding-top:12px}
+.bdn{color:var(--mut);font-size:.85rem;padding:6px 2px;text-align:center}.bdn.up{color:var(--acc);font-weight:600}
+
+[data-bt=slate]{--cell:#2b2f36;--line:#4a505b;--box:#c3cad6;--peer:#353b45;--same:rgba(195,202,214,.24);--given:#eef1f6;--user:#a9c4e8;--acc:#c3cad6;--accb:rgba(195,202,214,.3)}
+[data-bt=gold]{--cell:#16130a;--line:#4a3c14;--box:#e0b13a;--peer:#241d0c;--same:rgba(224,177,58,.22);--given:#f6e3a1;--user:#e8b93f;--acc:#f5c542;--accb:rgba(245,197,66,.28)}
+[data-bt=diamond]{--cell:#0b1522;--line:#1f3a55;--box:#79e0ff;--peer:#112640;--same:rgba(121,224,255,.2);--given:#e6f9ff;--user:#79e0ff;--acc:#9aeaff;--accb:rgba(121,224,255,.28)}
+[data-bt=diamond] #board,#preview[data-bt=diamond]{box-shadow:0 0 34px rgba(121,224,255,.4)}
+[data-bt=gold] #board,#preview[data-bt=gold]{box-shadow:0 0 26px rgba(245,197,66,.25)}
+[data-nf=clean] .cell{font-family:Georgia,"Palatino Linotype",Palatino,serif;font-weight:600}
+[data-nf=hand] .cell{font-family:"Segoe Script","Bradley Hand","Snell Roundhand","Brush Script MT","Comic Sans MS",cursive;font-weight:700}
+.cell.fx{animation:fxw .85s ease both;animation-delay:var(--d,0ms);z-index:1}
+@keyframes fxw{35%{background:rgba(245,197,66,.55);box-shadow:inset 0 0 14px rgba(255,226,130,.95);transform:scale(1.1)}}
+.emb.fr-silver{border:4px solid transparent;background:linear-gradient(var(--cell),var(--cell)) padding-box,repeating-linear-gradient(115deg,#f1f3f7,#8d96a6 7%,#d9dde5 13%,#aeb6c3 20%) border-box;box-shadow:0 0 12px rgba(200,208,220,.35)}
+.emb.fr-gold{border:5px solid transparent;background:linear-gradient(var(--cell),var(--cell)) padding-box,linear-gradient(135deg,#fff1a8,#e0a91c 35%,#fff0a0 55%,#b8860b) border-box;box-shadow:0 0 18px rgba(245,197,66,.55)}
+.emb.fr-diamond{border:5px solid transparent;background:linear-gradient(var(--cell),var(--cell)) padding-box,linear-gradient(120deg,#79e0ff,#ffffff,#6ea8ff,#c9f3ff,#79e0ff) border-box;background-size:100% 100%,300% 300%;animation:dshine 3s linear infinite;box-shadow:0 0 22px rgba(121,224,255,.7)}
+@keyframes dshine{to{background-position:0 0,300% 0}}
+.bdg{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;font-size:.72rem;font-weight:700;vertical-align:middle}
+.bdg.silver{background:linear-gradient(120deg,#eef1f6,#98a1b0);color:#1b1e23}.bdg.crown{background:linear-gradient(120deg,#ffe38a,#d4a017);color:#2b2000}
+.cg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 14px}
+.ci{text-align:left;background:var(--cell);border:1px solid var(--line);border-radius:12px;padding:10px;transition:border-color .15s}
+.ci b{display:block;font-size:.85rem}.ci small{color:var(--mut);font-size:.72rem}.ci.sel{border-color:var(--acc);box-shadow:0 0 12px var(--accb)}.ci.lock{opacity:.6}.ci.eqp small{color:var(--acc)}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);width:132px;border:3px solid var(--box);border-radius:10px;overflow:hidden;gap:1px;background:var(--line);margin-top:12px}
+.mini .cell{aspect-ratio:1;font-size:1.25rem;pointer-events:none}
+.sub{margin:14px 0 2px;font-size:.78rem;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.danger{width:100%;background:var(--panel);border:1px solid var(--err);color:var(--err);border-radius:12px;padding:12px;margin-top:8px}
+.ghostb{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;text-align:center;display:block}
+.hrow{display:grid;grid-template-columns:48px 1fr 40px 40px 52px;gap:6px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:.85rem;font-variant-numeric:tabular-nums}.hrow.h{color:var(--mut);font-size:.72rem}.hrow:last-child{border:0}
+#fxc{position:fixed;inset:0;pointer-events:none;z-index:60}
+
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Sudo<span>ku</span></h1>
-  <div class="stats">
-    <div class="chip" id="diffChip">Medium</div>
-    <div class="chip">Mistakes <b id="mist">0</b></div>
-    <div class="chip"><b id="time">00:00</b></div>
+<div id="pg-game" class="page">
+  <div id="gtop">
+    <button class="ib" id="back" aria-label="Back to Play page">←</button>
+    <div id="clock"><b id="time">00:00</b></div>
+    <div class="gr"><button class="ib" id="pausebtn" aria-label="Pause or resume">❚❚</button><button class="ib" data-go="settings" aria-label="Settings">⚙</button></div>
   </div>
-</header>
-<main class="game">
-  <div class="boardwrap">
-    <div id="board" aria-label="Sudoku board"></div>
-    <div id="pause"><div>Game paused</div><button class="btn pri" style="flex-direction:row;padding:10px 22px;background:var(--acc);color:var(--bg);font-weight:700" id="resume">Resume</button></div>
-  </div>
-  <div class="panel">
-    <div class="row tools">
-      <button class="btn" id="undo"><span class="ic">↶</span>Undo</button>
-      <button class="btn" id="redo"><span class="ic">↷</span>Redo</button>
-      <button class="btn" id="erase"><span class="ic">⌫</span>Erase</button>
-      <button class="btn" id="notes"><span class="ic">✎</span>Notes</button>
-      <button class="btn" id="hint"><span class="ic">✦</span>Hint</button>
+  <div id="ginfo"><span class="chip" id="diffChip">Easy</span><span class="chip">Mistakes <b id="mist">0</b></span><span class="chip">SP <b id="sp">10</b></span></div>
+  <div id="gmid" data-dock="bottom">
+    <div id="bwrap"><div class="bsq">
+      <div id="board" aria-label="Sudoku board"></div>
+      <div id="pause"><div>Game paused</div><button class="btn" style="flex-direction:row;padding:10px 22px;background:var(--acc);color:var(--bg);font-weight:700" id="resume">Resume</button></div>
+    </div></div>
+    <div id="tb" role="toolbar" aria-label="Game controls">
+      <button id="grip" aria-label="Move toolbar: drag it to a screen edge, or use the arrow keys" title="Drag to move">⠿ ⠿ ⠿</button>
+      <div class="row tools"><button class="btn" id="notes" aria-label="Notes mode"><span class="ic">✎</span><span class="lb">Notes</span></button><button class="btn" id="hint" aria-label="Hint"><span class="ic">💡</span><span class="lb">Hint</span></button><button class="btn" id="undo" aria-label="Undo"><span class="ic">↶</span><span class="lb">Undo</span></button><button class="btn" id="redo" aria-label="Redo"><span class="ic">↷</span><span class="lb">Redo</span></button><button class="btn" id="restart" aria-label="Restart puzzle"><span class="ic">⟲</span><span class="lb">Restart</span></button></div>
+      <div class="row pad" id="pad"></div>
     </div>
-    <div class="row pad" id="pad"></div>
-    <div class="toggle"><span>Auto-check errors</span><button class="sw on" id="auto" aria-label="Toggle auto check"></button></div>
-    <div class="row pad2">
-      <button class="btn" id="newg">＋ New game</button>
-      <button class="btn" id="restart">⟲ Restart</button>
-      <button class="btn" id="pausebtn">❚❚ Pause</button>
-      <button class="btn" id="statbtn">▤ Stats</button>
-    </div>
-    <button class="btn" id="theme" style="flex-direction:row;justify-content:center;gap:8px">◐ Light / dark theme</button>
   </div>
-</main>
+</div>
+<section id="pg-play" class="page on">
+  <div class="phead"><h1>Sudo<span>ku</span></h1><button class="ib" data-go="settings" aria-label="Settings">⚙</button></div>
+  <div class="mut" id="streakbar" style="text-align:center;margin:-4px 0 12px"></div>
+  <div id="preview" aria-label="Preview puzzle"></div>
+  <div class="center">
+    <div class="dd" id="dd"><button id="ddb" aria-haspopup="listbox"><span id="ddl">Easy</span><i>▾</i></button><ul id="ddm" role="listbox"></ul></div>
+    <button class="cta" id="playnow">Play Now</button>
+    <button class="btn" id="cont" hidden style="flex-direction:row;width:min(86vw,300px);padding:13px"></button>
+  </div>
+</section>
+<section id="pg-ranks" class="page"><div class="phead"><h2>Ranks</h2><button class="ib" data-go="settings" aria-label="Settings">⚙</button></div><div id="rkTop"></div><div id="rkList"></div></section>
+<section id="pg-stats" class="page"><div class="phead"><h2>Stats</h2><button class="ib" data-go="settings" aria-label="Settings">⚙</button></div><div class="tabs" id="stTabs"></div><div id="stBody"></div></section>
+<section id="pg-profile" class="page"><div class="phead"><h2>Profile</h2><button class="ib" data-go="settings" aria-label="Settings">⚙</button></div><div id="prBody"></div><div id="colBody"></div></section>
+<section id="pg-settings" class="page">
+  <div class="phead"><div style="display:flex;gap:10px;align-items:center"><button class="ib" id="setBack" aria-label="Back">←</button><h2>Settings</h2></div></div>
+  <div class="box"><b>Appearance</b><div class="seg" id="themeSeg"></div><p class="mut">System follows your device's light or dark setting.</p></div>
+  <div class="toggle"><span>Auto-check errors</span><button class="sw on" id="auto" aria-label="Auto-check errors"></button></div>
+  <div class="toggle" style="margin-top:8px"><span>Game sounds</span><button class="sw on" id="snd" aria-label="Game sounds"></button></div>
+  <div class="box" style="margin-top:12px"><b>Backup</b><p class="mut">Your profile lives only in this browser. Export a file to keep a copy or move it to another browser.</p>
+    <button class="ghostb" id="expBtn">Export profile</button><button class="ghostb" id="impBtn">Import profile…</button><input type="file" id="impFile" accept=".json,application/json" hidden></div>
+  <div class="box"><b>Best times</b><p class="mut">Clears only your top-10 best times. SP, rank, rewards, cosmetics, streak and game history stay as they are.</p><button class="danger" id="clrBest">Clear Best Times</button></div>
+</section>
+<canvas id="fxc" style="display:none"></canvas>
+<nav id="nav" aria-label="Main">
+  <button data-p="play"><span>▶</span>Play</button><button data-p="ranks"><span>♛</span>Ranks</button>
+  <button data-p="stats"><span>▥</span>Stats</button><button data-p="profile"><span>◉</span>Profile</button>
+</nav>
+<div id="dz"><i data-s="top"></i><i data-s="bottom"></i><i data-s="left"></i><i data-s="right"></i></div><div id="ghost">Move toolbar</div>
 <div id="toast"></div>
 <div id="modal"><div class="card" id="card"></div></div>
 
@@ -119,8 +248,9 @@ h1 span{color:var(--acc)}
 "use strict";
 const $ = s => document.querySelector(s);
 const SAVE = "sudoku-save-v1", STAT = "sudoku-stats-v1", PREF = "sudoku-pref-v1";
-const CLUES = {easy: 40, medium: 32, hard: 26};
-const NAMES = {easy: "Easy", medium: "Medium", hard: "Hard"};
+const CLUES = {easy: 40, medium: 34, hard: 30, expert: 25, extreme: 24}; // starting clue targets; real difficulty is graded below
+const NAMES = {easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert", extreme: "Extreme"};
+const DIFFS = Object.keys(NAMES);
 
 /* ---------- Sudoku engine ---------- */
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -153,7 +283,52 @@ function randomSolution() {
   })();
   return g;
 }
+/* Difficulty grading (calibrated by sampling): measures how much simple logic can solve, and how much search is needed.
+   naked = empty cells left using only naked singles; singles = empty cells left using naked + hidden singles;
+   nodes = search-tree size of the solver. Clue count alone is a poor predictor, so puzzles are accepted by these rules. */
+const UNITS = [];
+for (let r = 0; r < 9; r++) { UNITS.push([...Array(9).keys()].map(c => r * 9 + c)); UNITS.push([...Array(9).keys()].map(c => c * 9 + r)); }
+for (let b = 0; b < 9; b++) UNITS.push([...Array(9).keys()].map(k => ((b / 3 | 0) * 3 + (k / 3 | 0)) * 9 + b % 3 * 3 + k % 3));
+function singlesLeft(p, hidden) {
+  const g = p.slice(); let ch = true;
+  while (ch) {
+    ch = false;
+    for (let i = 0; i < 81; i++) if (!g[i]) { const m = cands(g, i); if (pop(m) === 1) { g[i] = 31 - Math.clz32(m); ch = true; } }
+    if (!ch && hidden) for (const u of UNITS) for (let v = 1; v < 10 && !ch; v++) {
+      if (u.some(i => g[i] === v)) continue;
+      const c = u.filter(i => !g[i] && cands(g, i) >> v & 1); if (c.length === 1) { g[c[0]] = v; ch = true; }
+    }
+  }
+  return g.filter(x => !x).length;
+}
+function searchNodes(p) {
+  const g = p.slice(); let n = 0;
+  (function rec() {
+    n++; let b = -1, bm = 0, bc = 10;
+    for (let i = 0; i < 81; i++) if (!g[i]) { const m = cands(g, i), c = pop(m); if (c < bc) { bc = c; b = i; bm = m; if (c < 2) break; } }
+    if (b < 0) return true;
+    for (let v = 1; v < 10; v++) if (bm >> v & 1) { g[b] = v; if (rec()) return true; g[b] = 0; }
+    return false;
+  })();
+  return n;
+}
+const GRADE = {
+  easy: (a, b, n) => a === 0,
+  medium: (a, b, n) => a > 0 && b === 0,
+  hard: (a, b, n) => b > 0 && b <= 30 && n < 150,
+  expert: (a, b, n) => b >= 33 && n < 400,
+  extreme: (a, b, n) => b >= 33 && n >= 1200
+};
 function makePuzzle(diff) {
+  let best = null;
+  for (let t = 0; t < 150; t++) {
+    const r = makeCandidate(diff);
+    if (GRADE[diff](singlesLeft(r.puz, false), singlesLeft(r.puz, true), searchNodes(r.puz))) return r;
+    best = r;
+  }
+  return best; // safety net: still a valid, unique puzzle
+}
+function makeCandidate(diff) {
   const sol = randomSolution(), p = sol.slice();
   let clues = 81;
   for (const i of shuffle([...Array(81).keys()])) {
@@ -165,7 +340,7 @@ function makePuzzle(diff) {
 }
 
 /* ---------- State ---------- */
-let S = null, cells = [], modalOpen = false, notesMode = false, auto = true, timer = null;
+let S = null, page = "play", pref = {}, profile = null, selDiff = "easy", cells = [], modalOpen = false, notesMode = false, auto = true, timer = null;
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const stats = () => load(STAT, {played: 0, won: 0, best: null});
@@ -175,9 +350,9 @@ function startGame(diff) {
   toast("Generating puzzle…", 0, true);
   setTimeout(() => {
     const {sol, puz} = makePuzzle(diff);
-    S = {diff, sol, puz, v: puz.slice(), n: new Array(81).fill(0), g: puz.map(x => x ? 1 : 0), hist: [], redo: [], time: 0, mist: 0, sel: -1, paused: false, won: false};
+    S = {diff, sol, puz, v: puz.slice(), n: new Array(81).fill(0), g: puz.map(x => x ? 1 : 0), hist: [], redo: [], time: 0, mist: 0, sel: -1, paused: false, won: false, hints: 0, rank0: profile.rank, cr: {}, id: uid(), awarded: false};
     const st = stats(); st.played++; store(STAT, st);
-    afterLoad(); toast("New " + NAMES[diff] + " game. Good luck!");
+    S.paused = false; afterLoad(); show("game"); toast("New " + NAMES[diff] + " game. Good luck!");
   }, 40);
 }
 function afterLoad() { $("#board").classList.remove("won"); $("#pause").classList.remove("on"); render(); save(); }
@@ -194,6 +369,7 @@ function buildBoard() {
     const bt = document.createElement("button"); bt.className = "num"; bt.dataset.n = n;
     bt.innerHTML = n + "<small></small>"; bt.onclick = () => input(n); pad.appendChild(bt);
   }
+  const x = document.createElement("button"); x.className = "num x"; x.textContent = "×"; x.setAttribute("aria-label", "Erase selected cell"); x.onclick = erase; pad.appendChild(x);
 }
 function conflict(i) {
   const v = S.v[i], r = i / 9 | 0, c = i % 9;
@@ -211,6 +387,7 @@ function render(popIdx = -1) {
     if (S.g[i]) cl += S.g[i] === 2 ? " given hint" : " given";
     if (v && !S.g[i] && auto && (v !== S.sol[i] || conflict(i))) cl += " err";
     if (i === popIdx) cl += " pop";
+    if (fxMap[i] !== undefined) { cl += " fx"; el.style.setProperty("--d", fxMap[i] + "ms"); }
     if (c % 3 === 2 && c < 8) cl += " br";
     if (r % 3 === 2 && r < 8) cl += " bb";
     el.className = cl;
@@ -218,7 +395,7 @@ function render(popIdx = -1) {
     else if (S.n[i]) { let h = '<div class="notes">'; for (let k = 1; k <= 9; k++) h += "<i" + (sv === k ? ' class="hl"' : "") + ">" + (S.n[i] >> k & 1 ? k : "") + "</i>"; el.innerHTML = h + "</div>"; }
     else el.innerHTML = "";
   });
-  document.querySelectorAll(".num").forEach(b => {
+  document.querySelectorAll(".num[data-n]").forEach(b => {
     const n = +b.dataset.n; let cnt = 0; S.v.forEach((x, i) => { if (x === n && x === S.sol[i]) cnt++; });
     b.querySelector("small").textContent = 9 - cnt; b.classList.toggle("done", cnt >= 9);
   });
@@ -226,7 +403,7 @@ function render(popIdx = -1) {
   $("#undo").disabled = !S.hist.length; $("#redo").disabled = !S.redo.length;
   $("#notes").classList.toggle("on", notesMode); $("#auto").classList.toggle("on", auto);
   $("#board").classList.toggle("paused", S.paused); $("#pause").classList.toggle("on", S.paused);
-  $("#pausebtn").innerHTML = S.paused ? "▶ Resume" : "❚❚ Pause";
+  $("#pausebtn").textContent = S.paused ? "▶" : "❚❚"; $("#sp").textContent = potential();
 }
 const fmt = t => String(t / 60 | 0).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
 let toastT;
@@ -248,13 +425,18 @@ function input(n) {
     snap(); S.n[i] ^= 1 << n; render(); save(); return;
   }
   if (S.v[i] === n) return;
-  snap(); S.v[i] = n; S.n[i] = 0;
+  const prev = S.v[i]; snap(); S.v[i] = n; S.n[i] = 0;
   for (let k = 0; k < 81; k++) if (k !== i && (k / 9 | 0 === i / 9 | 0 || true)) {
     const sameR = (k / 9 | 0) === (i / 9 | 0), sameC = k % 9 === i % 9, sameB = ((k / 9 | 0) / 3 | 0) === ((i / 9 | 0) / 3 | 0) && (k % 9 / 3 | 0) === (i % 9 / 3 | 0);
     if (sameR || sameC || sameB) S.n[k] &= ~(1 << n);
   }
-  if (n !== S.sol[i]) { S.mist++; if (auto) bad("Incorrect: " + n + " doesn't belong here"); }
-  render(i); save(); checkWin();
+  if (n !== S.sol[i]) { S.mist++; sfx("bad"); if (auto) bad("Incorrect: " + n + " doesn't belong here"); } else sfx("ok");
+  if (n === S.sol[i] && !S.cr[i]) { // first correct entry in this cell counts as streak activity; delete/re-enter can't farm it
+    S.cr[i] = 1;
+    const a = recordActivity(profile, Date.now(), {noSettle: true}); saveProfile();
+    if (a.changed) toast("🔥 Streak: " + a.count + (a.count === 1 ? " day" : " days"));
+  }
+  render(i); save(); unitFx(i, prev); checkWin();
 }
 function erase() {
   if (!active() || S.sel < 0) return; const i = S.sel;
@@ -272,23 +454,40 @@ function hint() {
     const opts = []; for (let k = 0; k < 81; k++) if (S.v[k] !== S.sol[k]) opts.push(k);
     if (!opts.length) return; i = opts[Math.random() * opts.length | 0];
   }
-  snap(); S.v[i] = S.sol[i]; S.n[i] = 0; S.g[i] = 2; S.sel = i;
+  const prev = S.v[i]; sfx("hint"); snap(); S.hints = (S.hints || 0) + 1; S.v[i] = S.sol[i]; S.n[i] = 0; S.g[i] = 2; S.sel = i;
   for (let k = 0; k < 81; k++) if (k !== i) { const r = k / 9 | 0, c = k % 9, ri = i / 9 | 0, ci = i % 9; if (r === ri || c === ci || ((r / 3 | 0) === (ri / 3 | 0) && (c / 3 | 0) === (ci / 3 | 0))) S.n[k] &= ~(1 << S.sol[i]); }
   toast("Hint: row " + ((i / 9 | 0) + 1) + ", column " + (i % 9 + 1) + " is " + S.sol[i]);
-  render(i); save(); checkWin();
+  render(i); save(); unitFx(i, prev); checkWin();
 }
 function checkWin() {
   if (!S.v.every((x, i) => x === S.sol[i])) return;
   S.won = true; S.sel = -1; render(); $("#board").classList.add("won");
-  const st = stats(); st.won++; if (st.best === null || S.time < st.best) st.best = S.time; store(STAT, st); save();
-  setTimeout(() => showModal("Puzzle solved! 🎉", NAMES[S.diff] + " • " + fmt(S.time) + " • " + S.mist + " mistake" + (S.mist === 1 ? "" : "s"),
-    [["New game", () => pickDifficulty(), "pri"], ["Close", null]]), 900);
+  if (!S.awarded && !profile.awarded.includes(S.id)) { // SP is paid once per game, however many times this runs
+    S.awarded = true; profile.awarded.push(S.id);
+    const res = applyAward(profile, {diff: S.diff, time: S.time, mist: S.mist, hints: S.hints || 0, rank0: S.rank0 ?? profile.rank, now: Date.now()});
+    saveProfile(); S.result = res;
+    const st = stats(); st.won++; if (st.best === null || S.time < st.best) st.best = S.time; store(STAT, st);
+    sfx(res.events.some(e => e.t === "promo") ? "promo" : "win"); if (eqOf("celeb")) burst();
+    setTimeout(() => showBreakdown(res), 900);
+  }
+  save();
+}
+function showBreakdown(r) {
+  const row = (l, v, c = "") => `<div class="bdr ${c}"><span>${l}</span><b>${v > 0 ? "+" + v : v < 0 ? "−" + -v : "–"}</b></div>`, L = r.lines;
+  let h = `<div class="bdn">${NAMES[S.diff]} · ${fmt(S.time)} · ${S.mist} mistake${S.mist === 1 ? "" : "s"} · ${S.hints || 0} hint${S.hints === 1 ? "" : "s"}</div>` +
+    row("Base SP", L.base) + row("No-hint bonus", L.noHint) + row("No-mistake bonus", L.noMist) + row("Personal-best bonus", L.pb) +
+    row("Rank completion bonus (" + RANKS[S.rank0 ?? 0][0] + ")", L.rank) + row("Hint deductions", L.hints) + row("Final SP awarded", r.award, "tot");
+  r.events.forEach(e => { if (e.t === "promo") h += `<div class="bdn up">⬆ Promoted to ${RANKS[e.to][0]} · ${RANKS[e.to][1]} (+${e.bonus} SP reward)</div>`; });
+  (r.cosmetics.unlocked || []).forEach(id => { h += `<div class="bdn up">🎁 Unlocked: ${cosById(id).name}</div>`; });
+  h += `<div class="bdn">Now ${r.sp} SP · ${RANKS[r.rank][0]}</div>`;
+  showModal("Puzzle solved! 🎉", "", [["Play again", pickDifficulty, "pri"], ["Close", null]]);
+  $("#card p").innerHTML = '<div class="bd">' + h + "</div>";
 }
 function togglePause(force) {
   if (!S || S.won) return; S.paused = force !== undefined ? force : !S.paused; render(); save();
 }
 function restart() {
-  S.v = S.puz.slice(); S.n.fill(0); S.g = S.puz.map(x => x ? 1 : 0); S.hist = []; S.redo = []; S.time = 0; S.mist = 0; S.sel = -1; S.paused = false; S.won = false;
+  S.v = S.puz.slice(); S.n.fill(0); S.g = S.puz.map(x => x ? 1 : 0); S.hist = []; S.redo = []; S.paused = false; S.won = false; // timer, mistakes and hint count are deliberately kept
   afterLoad(); toast("Puzzle restarted");
 }
 
@@ -306,31 +505,18 @@ function showModal(title, text, btns, horizontal) {
 function closeModal() { modalOpen = false; $("#modal").classList.remove("on"); }
 const confirmThen = (title, text, fn) => showModal(title, text, [["Cancel", null], ["Confirm", fn, "pri"]], true);
 const inProgress = () => S && !S.won && (S.hist.length > 0 || S.time > 5);
-function pickDifficulty() {
-  showModal("Choose difficulty", "Every puzzle has exactly one solution.", [["Easy", () => startGame("easy")], ["Medium", () => startGame("medium")], ["Hard", () => startGame("hard")], ["Cancel", null]]);
-}
-function showStats() {
-  const st = stats(), pct = st.played ? Math.round(st.won / st.played * 100) : 0;
-  showModal("Statistics", "", [["Close", null, "pri"]]);
-  const g = document.createElement("div"); g.className = "stgrid";
-  g.innerHTML = `<div><b>${st.played}</b><span>Games played</span></div><div><b>${st.won}</b><span>Completed</span></div><div><b>${pct}%</b><span>Win rate</span></div><div><b>${st.best === null ? "–" : fmt(st.best)}</b><span>Best time</span></div>`;
-  $("#card").insertBefore(g, $("#card .acts"));
-}
-
+function pickDifficulty() { show("play"); }
 /* ---------- Wiring ---------- */
-$("#undo").onclick = undo; $("#redo").onclick = redo; $("#erase").onclick = erase; $("#hint").onclick = hint;
+$("#undo").onclick = undo; $("#redo").onclick = redo; $("#hint").onclick = hint;
 $("#notes").onclick = () => { notesMode = !notesMode; render(); toast("Notes mode " + (notesMode ? "on" : "off")); };
-$("#auto").onclick = () => { auto = !auto; store(PREF, {auto, theme: document.documentElement.dataset.theme}); render(); toast("Auto-check " + (auto ? "on" : "off")); };
+$("#auto").onclick = () => { auto = !auto; pref.auto = auto; store(PREF, pref); render(); toast("Auto-check " + (auto ? "on" : "off")); };
 $("#pausebtn").onclick = () => togglePause(); $("#resume").onclick = () => togglePause(false);
-$("#statbtn").onclick = showStats;
-$("#newg").onclick = () => inProgress() ? confirmThen("Start a new game?", "Your current progress will be lost.", pickDifficulty) : pickDifficulty();
-$("#restart").onclick = () => inProgress() ? confirmThen("Restart this puzzle?", "Your entries, notes, timer and mistakes will reset.", restart) : restart();
-$("#theme").onclick = () => { const h = document.documentElement; h.dataset.theme = h.dataset.theme === "dark" ? "light" : "dark"; store(PREF, {auto, theme: h.dataset.theme}); };
+$("#restart").onclick = () => active() && confirmThen("Restart this puzzle?", "All your numbers and notes will be cleared. The timer keeps running, and your mistake and hint counts stay.", restart);
 $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && S && !S.won && !modalOpen) togglePause(true); });
 document.addEventListener("keydown", e => {
   if (modalOpen) { if (e.key === "Escape") closeModal(); return; }
-  if (!S) return;
+  if (!S || page !== "game") return;
   const k = e.key;
   if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
@@ -350,13 +536,391 @@ document.addEventListener("keydown", e => {
 });
 setInterval(() => { if (S && !S.paused && !S.won && !modalOpen) { S.time++; $("#time").textContent = fmt(S.time); if (S.time % 5 === 0) save(); } }, 1000);
 
+/* ---------- Theme, profile, pages (Stage A) ---------- */
+const PROF = "sudoku-profile-v1", mq = matchMedia("(prefers-color-scheme: dark)");
+const RANKS = [["Bronze I", "Beginner", 0, 0, "None yet"], ["Bronze II", "Learner", 100, 10, "None yet"], ["Bronze III", "Player", 250, 15, "None yet"],
+  ["Silver I", "Solver", 450, 20, "Silver Profile Frame"], ["Silver II", "Thinker", 700, 25, "Slate & Silver Board Theme"], ["Silver III", "Skilled", 1000, 30, "Custom Number Font, Silver Badge"],
+  ["Gold I", "Sharp", 1400, 40, "Royal Gold Board Theme"], ["Gold II", "Pro", 1900, 50, "Gold Profile Frame, Handwritten Number Font"], ["Gold III", "Master", 2500, 65, "Row/Box Completion Animations, Master Crown Badge"],
+  ["Diamond", "Legend", 3200, 100, "Diamond Prestige Pack"]];
+const TIER = {Bronze: "#cd7f32", Silver: "#c3cad6", Gold: "#f5c542", Diamond: "#79e0ff"};
+let prevPage = "play", fxMap = {};
+const BASE = {easy: 10, medium: 20, hard: 35, expert: 50, extreme: 75}, RANK_BONUS = [0, 5, 10, 15, 20, 25, 35, 45, 60, 100];
+// live potential SP = base + completion bonus for the rank held at game start - 5 per hint (awarding SP arrives in Stage C)
+const potential = () => Math.max(0, BASE[S.diff] + RANK_BONUS[S.rank0 ?? rankIdx(profile.sp)] - 5 * (S.hints || 0));
+const rankIdx = sp => RANKS.reduce((a, r, i) => sp >= r[2] ? i : a, 0);
+const rankColor = i => TIER[RANKS[i][0].split(" ")[0]];
+
+/* ---------- Progression: pure logic (SP, ranks, streaks, Streak Saver). No DOM access, so it can be unit-tested ---------- */
+const H48 = 48 * 3600e3, DLIST = ["easy", "medium", "hard", "expert", "extreme"];
+const pad2 = n => String(n).padStart(2, "0");
+const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join("");
+const dayKey = ts => { const d = new Date(ts); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }; // local calendar day
+const dayNum = k => { const [y, m, d] = k.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };       // calendar-day index (DST-proof)
+const numKey = n => { const d = new Date(n * 864e5); return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate()); };
+const dayEnd = n => { const d = new Date(n * 864e5); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1).getTime(); }; // local midnight that ends day n
+
+// Cosmetics: unlocked once by reaching the rank, kept forever. Ordinary demotion never locks them; only SP === 0 does, until the rank is reached again.
+const COSMETICS = [
+  {id: "frame_silver", cat: "frame", name: "Silver Profile Frame", rank: 3, desc: "A clean brushed-silver border around your avatar."},
+  {id: "theme_slate", cat: "theme", name: "Slate & Silver Board", rank: 4, desc: "Dark-grey and silver Sudoku grid."},
+  {id: "font_clean", cat: "font", name: "Custom Number Font", rank: 5, desc: "A refined serif face for your numbers."},
+  {id: "badge_silver", cat: "badge", name: "Silver Badge", rank: 5, desc: "Shown next to your name."},
+  {id: "theme_gold", cat: "theme", name: "Royal Gold Board", rank: 6, desc: "Dark-and-gold Sudoku grid."},
+  {id: "frame_gold", cat: "frame", name: "Gold Profile Frame", rank: 7, desc: "A polished gold avatar border."},
+  {id: "font_hand", cat: "font", name: "Handwritten Number Font", rank: 7, desc: "Calligraphy-style numbers."},
+  {id: "anim_fx", cat: "anim", name: "Completion Animations", rank: 8, desc: "A golden ripple when a row, column or box is completed."},
+  {id: "badge_crown", cat: "badge", name: "Master Crown Badge", rank: 8, desc: "A crown beside your name."},
+  {id: "theme_diamond", cat: "theme", name: "Diamond Prism Board", rank: 9, desc: "Dark and ice-blue crystal grid."},
+  {id: "frame_diamond", cat: "frame", name: "Animated Diamond Frame", rank: 9, desc: "A shimmering, animated diamond border."},
+  {id: "celeb", cat: "celeb", name: "Crystal Victory Celebration", rank: 9, desc: "A crystal burst when you solve a puzzle."}
+];
+const COS_CATS = ["theme", "font", "frame", "badge", "anim", "celeb"];
+const cosById = id => COSMETICS.find(c => c.id === id);
+const usable = (P, id) => P.cos.unlocked.includes(id) && !P.cos.locked.includes(id);
+function syncCosmetics(P) {
+  const c = P.cos, out = {unlocked: [], locked: false, restored: []};
+  if (P.sp === 0) { // SP zero: everything is locked, nothing is deleted
+    if (c.unlocked.some(id => !c.locked.includes(id))) out.locked = true;
+    c.locked = c.unlocked.slice(); return out;
+  }
+  for (const it of COSMETICS) if (it.rank <= P.rank && !c.unlocked.includes(it.id)) { c.unlocked.push(it.id); out.unlocked.push(it.id); } // once only
+  c.locked = c.locked.filter(id => { if (cosById(id).rank <= P.rank) { out.restored.push(id); return false; } return true; });
+  return out;
+}
+function equipCosmetic(P, id, on) { const it = cosById(id); if (!it || !usable(P, id)) return false; P.cos.eq[it.cat] = on ? id : null; return true; }
+function normalizeProfile(p, now) {
+  const num = (v, d) => Number.isFinite(v) ? v : d, obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {}, keyOk = k => typeof k === "string" && /^\d{4}-\d{2}-\d{2}$/.test(k);
+  p.sp = Math.max(0, Math.floor(num(p.sp, 0)));
+  p.rank = Number.isInteger(p.rank) && p.rank >= 0 && p.rank < RANKS.length ? p.rank : rankIdx(p.sp);
+  const s = obj(p.streak), v = obj(p.saver), t = obj(p.times), h = obj(p.history);
+  p.streak = {count: Math.max(0, Math.floor(num(s.count, 0))), best: Math.max(0, Math.floor(num(s.best, 0))), last: keyOk(s.last) ? s.last : null,
+    cursor: keyOk(s.cursor) ? s.cursor : numKey(dayNum(dayKey(now)) - 1), lost: !!s.lost, lostDays: Math.max(0, Math.floor(num(s.lostDays, 0)))};
+  p.saver = {t0: num(v.t0, now), ticked: Math.max(0, Math.floor(num(v.ticked, 0))), avail: typeof v.avail === "boolean" ? v.avail : true};
+  p.times = {}; p.history = {};
+  DLIST.forEach(d => { p.times[d] = (Array.isArray(t[d]) ? t[d].filter(Number.isFinite) : []).sort((a, b) => a - b).slice(0, 10); p.history[d] = (Array.isArray(h[d]) ? h[d].filter(x => x && typeof x === "object") : []).slice(0, 20); });
+  p.awarded = (Array.isArray(p.awarded) ? p.awarded.filter(x => typeof x === "string") : []).slice(-100);
+  p.completed = Math.max(0, Math.floor(num(p.completed, 0))); p.notice = typeof p.notice === "string" ? p.notice : "";
+  const dn = obj(p.done); p.done = {}; DLIST.forEach(d => p.done[d] = Math.max(p.history[d].length, Math.floor(num(dn[d], 0))));
+  const cs = obj(p.cos), ids = COSMETICS.map(x => x.id), uniq = a => (Array.isArray(a) ? a : []).filter((x, i, r) => ids.includes(x) && r.indexOf(x) === i), eq = obj(cs.eq);
+  p.cos = {unlocked: uniq(cs.unlocked), locked: [], eq: {}}; p.cos.locked = uniq(cs.locked).filter(x => p.cos.unlocked.includes(x));
+  COS_CATS.forEach(k => { const id = eq[k]; p.cos.eq[k] = ids.includes(id) && cosById(id).cat === k ? id : null; });
+  p.name = String(p.name).replace(/[<>&"'`\\]/g, "").trim().slice(0, 20) || "Player"; // imported/edited names can never inject markup
+  if (!/^[A-Za-z0-9_]{1,40}$/.test(String(p.id))) p.id = "p_" + uid();
+  return p;
+}
+// Rank always follows SP. Promotions pay their reward every time (also after a demotion); the reward can chain into further promotions.
+function settleRank(P) {
+  const ev = [];
+  for (let guard = 0; guard < 20; guard++) {
+    const idx = rankIdx(P.sp);
+    if (idx > P.rank) { let b = 0; for (let k = P.rank + 1; k <= idx; k++) b += RANKS[k][3]; ev.push({t: "promo", from: P.rank, to: idx, bonus: b}); P.rank = idx; P.sp += b; continue; }
+    if (idx < P.rank) { ev.push({t: "demote", from: P.rank, to: idx}); P.rank = idx; }
+    break;
+  }
+  return ev;
+}
+// The Streak Saver schedule is fixed from its first issuance (t0): a saver is (re)issued at t0 + k*48h whether or not one was used. Never stockpiles beyond one.
+function tickSaver(P, ts) { const k = Math.floor((ts - P.saver.t0) / H48); if (k > P.saver.ticked) { P.saver.ticked = k; P.saver.avail = true; } }
+// Evaluates every fully elapsed day since the last evaluation exactly once (idempotent across reloads). Today is never "missed".
+function processStreak(P, now, o = {}) {
+  const s = P.streak, today = dayNum(dayKey(now)), res = {saved: 0, penalty: 0, brokeNow: false, events: []};
+  const pen = x => { const t = Math.min(P.sp, x); P.sp -= t; res.penalty += t; }; // SP can never go below zero
+  if (today > dayNum(s.cursor)) {
+    for (let d = dayNum(s.cursor) + 1; d < today; d++) {
+      if (s.last === null && !s.lost) continue;                      // no streak ever existed, nothing to break
+      if (!s.lost) {
+        tickSaver(P, dayEnd(d));
+        if (P.saver.avail) { P.saver.avail = false; res.saved++; continue; }   // automatically protects one missed day
+        s.lost = true; s.lostDays = 1; s.count = 0; res.brokeNow = true; pen(30);  // unprotected: streak breaks
+      } else { s.lostDays++; pen(10); }                                // every further inactive day
+    }
+    s.cursor = numKey(today - 1);
+  }                                                                    // (clock moved backwards: nothing is processed)
+  tickSaver(P, now);                                                    // keep the saver's refresh state current
+  if (!o.noSettle) { res.events = settleRank(P); res.cos = syncCosmetics(P); }
+  return res;
+}
+// Called when a NEW correct number is typed by the player (never for hints). A saver can't repair an already broken streak.
+function recordActivity(P, now, o = {}) {
+  const res = processStreak(P, now, o), s = P.streak, tk = dayKey(now);
+  if (s.last === tk) return {res, changed: false};
+  if (dayNum(tk) <= dayNum(s.cursor) && s.last !== null) return {res, changed: false}; // clock went backwards: ignore
+  if (s.lost || s.last === null) { s.count = 1; s.lost = false; s.lostDays = 0; } else s.count++;
+  s.last = tk; s.cursor = tk; s.best = Math.max(s.best, s.count);
+  return {res, changed: true, count: s.count};
+}
+function applyAward(P, g) {
+  const times = P.times[g.diff], pb = !times.length || g.time < times[0]; // first completion on a difficulty is a personal best
+  const lines = {base: BASE[g.diff], noHint: g.hints ? 0 : 5, noMist: g.mist ? 0 : 5, pb: pb ? 5 : 0, rank: RANK_BONUS[g.rank0], hints: -5 * g.hints};
+  const total = Object.values(lines).reduce((a, b) => a + b, 0), award = Math.max(0, total);
+  P.sp += award; const events = settleRank(P);
+  times.push(g.time); times.sort((a, b) => a - b); times.length = Math.min(10, times.length);
+  P.history[g.diff].unshift({t: g.time, m: g.mist, h: g.hints, sp: award, d: g.now || 0}); P.history[g.diff].length = Math.min(20, P.history[g.diff].length);
+  P.completed++; P.done[g.diff]++;
+  return {lines, total, award, pb, events, cosmetics: syncCosmetics(P), sp: P.sp, rank: P.rank};
+}
+/* ---------- end progression ---------- */
+function setTheme(t) { pref.theme = t; store(PREF, pref); applyTheme(); }
+function applyTheme() {
+  const t = ["light", "dark"].includes(pref.theme) ? pref.theme : "system";
+  document.documentElement.dataset.theme = t === "system" ? (mq.matches ? "dark" : "light") : t;
+  $("#themeSeg").innerHTML = ""; [["system", "System"], ["light", "Light"], ["dark", "Dark"]].forEach(([k, l]) => {
+    const b = document.createElement("button"); b.textContent = l; b.className = k === t ? "on" : ""; b.onclick = () => setTheme(k); $("#themeSeg").appendChild(b);
+  });
+}
+mq.addEventListener("change", applyTheme);
+function loadProfile() {
+  let p = load(PROF, null); const now = Date.now();
+  if (!p || typeof p !== "object" || typeof p.id !== "string" || typeof p.name !== "string") {
+    const A = ["Swift", "Calm", "Bright", "Sharp", "Quiet", "Bold", "Clever", "Steady"], N = ["Mind", "Grid", "Solver", "Owl", "Fox", "Cipher", "Logic", "Hawk"];
+    p = {id: "p_" + uid(), name: A[Math.random() * 8 | 0] + N[Math.random() * 8 | 0] + "_" + (1000 + Math.random() * 9000 | 0), created: now};
+  }
+  normalizeProfile(p, now); syncCosmetics(p); store(PROF, p); return p;
+}
+const saveProfile = () => store(PROF, profile);
+
+/* ---------- Streak / profile UI ---------- */
+function tickStreak() {
+  if (!profile || page === "game") return; // penalties and rank changes never happen in the middle of a game
+  const before = JSON.stringify(profile), r = processStreak(profile, Date.now()), m = [];
+  if (r.saved) m.push("🛡 Your Streak Saver protected " + r.saved + " missed day" + (r.saved > 1 ? "s" : "") + ".");
+  if (r.brokeNow) m.push("Your streak was lost.");
+  if (r.penalty) m.push("Inactivity cost you " + r.penalty + " SP.");
+  if (r.cos && r.cos.locked) m.push("Your SP reached zero, so rank cosmetics are locked. Each returns when you reach its rank again.");
+  if (r.cos && r.cos.restored.length) m.push("Cosmetics available again: " + r.cos.restored.map(id => cosById(id).name).join(", ") + ".");
+  r.events.forEach(e => { if (e.t === "demote") m.push("Rank changed: " + RANKS[e.from][0] + " → " + RANKS[e.to][0] + "."); });
+  if (m.length) profile.notice = (profile.notice ? profile.notice + "\n" : "") + m.join("\n");
+  if (JSON.stringify(profile) !== before) saveProfile(); // never rewrite storage when nothing changed (protects against stale copies, e.g. a second tab)
+  showNotice();
+}
+function showNotice() {
+  if (!profile.notice || modalOpen || page === "game") return;
+  const t = profile.notice; profile.notice = ""; saveProfile();
+  showModal("While you were away", t + "\n\nPlay and enter a correct number to start a fresh streak.", [["OK", null, "pri"]]);
+}
+function saverText() {
+  const now = Date.now(); tickSaver(profile, now);
+  if (profile.saver.avail) return "Streak Saver ready";
+  const h = Math.ceil((profile.saver.t0 + (profile.saver.ticked + 1) * H48 - now) / 36e5);
+  return "Streak Saver returns in " + (h >= 48 ? "48" : h) + "h";
+}
+function streakText() {
+  const s = profile.streak;
+  const a = s.lost ? "Streak lost · enter a correct number to restart" : s.count ? "🔥 " + s.count + "-day streak" + (s.last === dayKey(Date.now()) ? " ✓ today" : " · play today") : "No streak yet · enter a correct number";
+  return a + " · " + saverText();
+}
+function show(p) {
+  if (p === "game" && !S) return;
+  if (page === "game" && p !== "game" && S && !S.won) { S.paused = true; save(); }
+  if (p === "game") { S.paused = false; render(); }
+  if (p === "settings" && page !== "settings") prevPage = page;
+  if (p === "settings") { $("#auto").classList.toggle("on", auto); $("#snd").classList.toggle("on", pref.sound !== false); }
+  applyCos();
+  page = p;
+  document.querySelectorAll(".page").forEach(e => e.classList.toggle("on", e.id === "pg-" + p));
+  document.body.classList.toggle("ingame", p === "game");
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  if (p !== "game") tickStreak();
+  const ri = rankIdx(profile.sp); document.documentElement.style.setProperty("--rk", rankColor(ri));
+  if (p === "play") renderPlay(); if (p === "ranks") renderRanks(); if (p === "stats") renderStats(); if (p === "profile") { renderProfile(); renderCollection(); }
+  window.scrollTo(0, 0);
+}
+function buildPreview() {
+  const pv = $("#preview"); pv.textContent = "";
+  for (let i = 0; i < 81; i++) { const d = document.createElement("div"); d.className = "cell given" + (i % 9 % 3 === 2 && i % 9 < 8 ? " br" : "") + ((i / 9 | 0) % 3 === 2 && i < 72 ? " bb" : ""); pv.appendChild(d); }
+}
+let pvTok = 0;
+function newPreview() { // a separate, valid, unique-solution puzzle just for display
+  const tok = ++pvTok; setTimeout(() => {
+    if (tok !== pvTok) return; const {puz} = makePuzzle(selDiff);
+    document.querySelectorAll("#preview .cell").forEach((d, i) => d.textContent = puz[i] || "");
+  }, 20);
+}
+function renderPlay() {
+  const c = $("#cont"), live = S && !S.won;
+  $("#streakbar").textContent = streakText(); c.hidden = !live; if (live) c.textContent = "Continue · " + NAMES[S.diff] + " · " + fmt(S.time);
+}
+function renderRanks() {
+  const sp = profile.sp, ri = rankIdx(sp), nx = RANKS[ri + 1], col = rankColor(ri);
+  const pct = nx ? Math.round((sp - RANKS[ri][2]) / (nx[2] - RANKS[ri][2]) * 100) : 100;
+  $("#rkTop").innerHTML = `<div class="box" style="--rk:${col}"><div class="hero"><div class="emb">${RANKS[ri][0][0]}</div><div><b>${RANKS[ri][0]} · ${RANKS[ri][1]}</b><small>${sp} SP</small></div></div>
+    <div class="bar"><i style="width:${pct}%"></i></div><div class="mut">${nx ? (nx[2] - sp) + " SP to " + nx[0] : "Highest rank reached"}</div></div>`;
+  $("#rkList").innerHTML = RANKS.map((r, i) => `<div class="rk${i === ri ? " cur" : ""}" style="--c:${rankColor(i)}"><div class="dot"></div>
+    <div><b>${r[0]} · ${r[1]}</b><small>${i ? "Promotion +" + r[3] + " SP · " : ""}${r[4]}</small></div><div class="sp"><b>${r[2].toLocaleString()}</b><small>SP</small></div></div>`).join("");
+}
+let stDiff = "easy";
+
+/* ---------- Sound (generated in the browser, no files) ---------- */
+let ac = null;
+function sfx(k) {
+  if (pref.sound === false) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
+    const seq = {ok: [[660, .07]], bad: [[170, .2, "sawtooth"]], hint: [[520, .08], [780, .1]], win: [[523, .12], [659, .12], [784, .12], [1047, .32]], promo: [[392, .1], [523, .1], [659, .1], [784, .1], [1047, .4]]}[k];
+    let t = ac.currentTime;
+    for (const [fq, d, w] of seq) {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = w || "sine"; o.frequency.value = fq;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.14, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .02); t += d * .9;
+    }
+  } catch (e) {}
+}
+/* ---------- Cosmetics: applying ---------- */
+const eqOf = cat => { const id = profile.cos.eq[cat]; return id && usable(profile, id) ? id : null; };
+function applyCos() {
+  const bt = (eqOf("theme") || "").replace("theme_", ""), nf = (eqOf("font") || "").replace("font_", "");
+  document.querySelectorAll(".bsq,#preview").forEach(e => { bt ? e.dataset.bt = bt : delete e.dataset.bt; nf ? e.dataset.nf = nf : delete e.dataset.nf; });
+}
+const emb = (letter, frame) => `<div class="emb${frame ? " fr-" + frame.replace("frame_", "") : ""}">${letter}</div>`;
+const badgeHTML = id => id === "badge_silver" ? '<span class="bdg silver">✦ Silver</span>' : id === "badge_crown" ? '<span class="bdg crown">♛ Master</span>' : "";
+function unitFx(i, prev) { // Gold III: golden ripple when a row, column or box becomes complete
+  if (!eqOf("anim") || prev === S.sol[i] || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let any = false;
+  UNITS.filter(u => u.includes(i) && u.every(k => S.v[k] === S.sol[k])).forEach(u => { any = true; u.forEach((k, j) => fxMap[k] = Math.min(fxMap[k] ?? 1e9, j * 45)); });
+  if (any) { render(); setTimeout(() => { fxMap = {}; if (S) render(); }, 1300); }
+}
+function burst() { // Diamond: crystal burst
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = $("#fxc"), x = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight; cv.style.display = "block";
+  const ps = [...Array(90)].map(() => ({x: innerWidth / 2, y: innerHeight * .45, vx: (Math.random() - .5) * 14, vy: -Math.random() * 13 - 3, r: 5 + Math.random() * 9, a: Math.random() * 6, va: (Math.random() - .5) * .3, h: 180 + Math.random() * 50, l: 70 + Math.random() * 25}));
+  let f = 0;
+  (function tick() {
+    x.clearRect(0, 0, cv.width, cv.height);
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .35; p.a += p.va; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = `hsl(${p.h} 90% ${p.l}%)`; x.globalAlpha = Math.max(0, 1 - f / 150);
+      x.beginPath(); x.moveTo(0, -p.r); x.lineTo(p.r * .7, 0); x.lineTo(0, p.r); x.lineTo(-p.r * .7, 0); x.closePath(); x.fill(); x.restore(); });
+    if (++f < 150) requestAnimationFrame(tick); else cv.style.display = "none";
+  })();
+}
+/* ---------- Cosmetics: collection UI (preview before equipping) ---------- */
+let cosSel = null, cosPrev = null;
+function renderCollection() {
+  const c = profile.cos; if (!cosPrev) cosPrev = {};
+  COS_CATS.forEach(k => { if (!(k in cosPrev)) cosPrev[k] = eqOf(k); });
+  const pv = k => cosPrev[k], th = (pv("theme") || "").replace("theme_", ""), nf = (pv("font") || "").replace("font_", "");
+  const state = it => usable(profile, it.id) ? (profile.cos.eq[it.cat] === it.id ? "Equipped" : "Unlocked") : c.locked.includes(it.id) ? "Locked at 0 SP · returns at " + RANKS[it.rank][0] : "Unlocks at " + RANKS[it.rank][0];
+  const sel = cosSel && cosById(cosSel);
+  let act = '<div class="mut" style="margin-top:12px">Tap an item to preview it, then equip it.</div>';
+  if (sel) {
+    const ok = usable(profile, sel.id), on = profile.cos.eq[sel.cat] === sel.id;
+    act = `<div style="margin-top:12px"><b>${sel.name}</b><div class="mut">${sel.desc}<br>${state(sel)}</div><div class="fld">${ok ? `<button class="btn" id="eqBtn" style="flex:1">${on ? "Unequip" : "Equip"}</button>` : ""}${["anim", "celeb"].includes(sel.cat) ? '<button class="btn" id="fxBtn" style="flex:1">Play preview</button>' : ""}</div></div>`;
+  }
+  const grid = cat => `<div class="cg">${COSMETICS.filter(i => i.cat === cat).map(i => `<button class="ci${cosSel === i.id ? " sel" : ""}${usable(profile, i.id) ? "" : " lock"}${profile.cos.eq[cat] === i.id && usable(profile, i.id) ? " eqp" : ""}" data-id="${i.id}"><b>${usable(profile, i.id) ? "" : "🔒 "}${i.name}</b><small>${state(i)}</small></button>`).join("")}</div>`;
+  $("#colBody").innerHTML = `<div class="box"><b>Customize</b><div class="mut">Mix and match unlocked rewards. Cosmetics only unlock by reaching a rank, and you keep them even if you are demoted.</div>
+    <div class="hero" style="margin-top:12px">${emb(profile.name[0].toUpperCase(), pv("frame"))}<div><b>${profile.name}${badgeHTML(pv("badge"))}</b><small>Preview</small></div></div>
+    <div class="mini" ${th ? `data-bt="${th}"` : ""} ${nf ? `data-nf="${nf}"` : ""}>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<div class="cell ${n % 2 ? "given" : ""}">${n}</div>`).join("")}</div>${act}</div>
+    <div class="box"><div class="sub" style="margin-top:0">Board themes</div>${grid("theme")}<div class="sub">Number fonts</div>${grid("font")}<div class="sub">Profile frames</div>${grid("frame")}<div class="sub">Badges</div>${grid("badge")}<div class="sub">Effects</div>${grid("anim")}${grid("celeb")}</div>`;
+  $("#colBody").querySelectorAll(".ci").forEach(b => b.onclick = () => { cosSel = b.dataset.id; const it = cosById(cosSel); cosPrev[it.cat] = cosSel; renderCollection(); });
+  if ($("#eqBtn")) $("#eqBtn").onclick = () => { const on = profile.cos.eq[sel.cat] === sel.id; equipCosmetic(profile, sel.id, !on); cosPrev[sel.cat] = on ? null : sel.id; saveProfile(); applyCos(); renderProfile(); renderCollection(); toast(on ? sel.name + " unequipped" : sel.name + " equipped"); };
+  if ($("#fxBtn")) $("#fxBtn").onclick = () => { if (sel.cat === "celeb") burst(); else { toast("Complete a row, column or box in a game to see the ripple"); } };
+}
+/* ---------- Stats ---------- */
+function renderStats() {
+  const t = $("#stTabs"); t.textContent = "";
+  DIFFS.forEach(d => { const b = document.createElement("button"); b.textContent = NAMES[d]; b.className = d === stDiff ? "on" : ""; b.onclick = () => { stDiff = d; renderStats(); }; t.appendChild(b); });
+  const h = profile.history[stDiff], tm = profile.times[stDiff], n = h.length, st = stats(), s = profile.streak;
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0, T = a => a.length ? fmt(Math.round(avg(a))) : "–";
+  const k = Math.min(5, n >> 1), imp = k ? Math.round(avg(h.slice(k, 2 * k).map(x => x.t)) - avg(h.slice(0, k).map(x => x.t))) : null;
+  let spark = '<div class="mut">Complete at least two games to see your progress.</div>';
+  if (n > 1) {
+    const v = h.map(x => x.t).reverse(), lo = Math.min(...v), hi = Math.max(...v), W = 300, H = 56;
+    spark = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Completion times, oldest to newest"><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" points="${v.map((y, i) => (i / (v.length - 1) * (W - 8) + 4).toFixed(1) + "," + (hi === lo ? H / 2 : H - 6 - (y - lo) / (hi - lo) * (H - 12)).toFixed(1)).join(" ")}"/></svg>
+      <div class="mut">${imp === null ? "" : imp > 0 ? "Your latest " + k + " games are " + imp + "s faster than the " + k + " before." : imp < 0 ? "Your latest " + k + " games are " + -imp + "s slower than the " + k + " before." : "Your recent pace is steady."}</div>`;
+  }
+  const date = d => d ? new Date(d).toLocaleDateString(undefined, {month: "short", day: "numeric"}) : "–";
+  $("#stBody").innerHTML = `<div class="kv"><div><b>${tm.length ? fmt(tm[0]) : "–"}</b><span>${NAMES[stDiff]} personal best</span></div><div><b>${T(h.map(x => x.t))}</b><span>Average time (last ${n || 20})</span></div>
+    <div><b>${profile.done[stDiff]}</b><span>${NAMES[stDiff]} completed</span></div><div><b>${n ? Math.round(h.filter(x => !x.m).length / n * 100) + "%" : "–"}</b><span>Mistake-free games</span></div>
+    <div><b>${n ? (avg(h.map(x => x.m))).toFixed(1) : "–"}</b><span>Avg mistakes per game</span></div><div><b>${n ? (avg(h.map(x => x.h))).toFixed(1) : "–"}</b><span>Avg hints per game</span></div></div>
+    <div class="box"><b>Progress over time</b>${spark}</div>
+    <div class="box"><b>Best 10 times · ${NAMES[stDiff]}</b>${[...Array(10).keys()].map(i => `<div class="bt"><span>${i + 1}</span><span>${tm[i] !== undefined ? fmt(tm[i]) : "–"}</span></div>`).join("")}</div>
+    <div class="box"><b>Recent games · ${NAMES[stDiff]}</b>${n ? `<div class="hrow h"><span>Date</span><span>Time</span><span>Miss</span><span>Hint</span><span>SP</span></div>` + h.map(x => `<div class="hrow"><span>${date(x.d)}</span><span>${fmt(x.t)}</span><span>${x.m}</span><span>${x.h}</span><span>+${x.sp}</span></div>`).join("") : '<div class="mut" style="padding-top:8px">No completed games yet.</div>'}</div>
+    <div class="box"><b>Streak &amp; overall</b><div class="kv" style="margin:10px 0 0"><div><b>${s.lost ? 0 : s.count}</b><span>Current streak</span></div><div><b>${s.best}</b><span>Best streak</span></div>
+    <div><b>${profile.completed}</b><span>Puzzles completed (all)</span></div><div><b>${st.played ? Math.round(st.won / st.played * 100) : 0}%</b><span>Win rate (${st.won}/${st.played} started)</span></div></div></div>`;
+}
+/* ---------- Settings: sound, backup, clear best times ---------- */
+function clearBestTimes() { // touches nothing except the top-10 time lists and the legacy best-time record
+  DLIST.forEach(d => profile.times[d] = []); const st = stats(); st.best = null; store(STAT, st); saveProfile(); toast("Best times cleared");
+}
+function exportProfile() {
+  const data = {app: "sudoku", version: 1, exported: Date.now(), profile, prefs: {theme: pref.theme || "system", auto, dock: pref.dock || "bottom", sound: pref.sound !== false}, legacy: stats()};
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: "application/json"}));
+  a.download = "sudoku-profile-" + profile.name.replace(/\W+/g, "_") + ".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast("Backup downloaded");
+}
+async function importFile(file) {
+  if (!file) return; if (file.size > 1e6) { bad("That file is too large"); return; }
+  let d; try { d = JSON.parse(await file.text()); } catch (e) { bad("That file isn't a valid backup"); return; }
+  if (!d || d.app !== "sudoku" || !d.profile || typeof d.profile !== "object" || typeof d.profile.id !== "string" || typeof d.profile.name !== "string") { bad("That isn't a Sudoku backup file"); return; }
+  const p = normalizeProfile(d.profile, Date.now()); syncCosmetics(p);
+  confirmThen("Replace this profile?", "“" + profile.name + "” (" + profile.sp + " SP) will be replaced by “" + p.name + "” (" + p.sp + " SP). Export first if you want to keep the current one.", () => {
+    profile = p; saveProfile(); const q = d.prefs || {};
+    if (["system", "light", "dark"].includes(q.theme)) pref.theme = q.theme; if (DOCKS.includes(q.dock)) pref.dock = q.dock; if (typeof q.sound === "boolean") pref.sound = q.sound; if (typeof q.auto === "boolean") { pref.auto = q.auto; auto = q.auto; }
+    store(PREF, pref); cosPrev = null; cosSel = null; applyTheme(); setDock(pref.dock); applyCos(); toast("Profile imported"); show("profile");
+  });
+}
+$("#snd").onclick = () => { pref.sound = pref.sound === false; store(PREF, pref); $("#snd").classList.toggle("on", pref.sound !== false); if (pref.sound !== false) sfx("ok"); };
+$("#clrBest").onclick = () => confirmThen("Clear Best Times?", "This deletes your top-10 best times for every difficulty so you can set new records.\n\nYour SP, rank, rewards, cosmetics, streak and game history are NOT affected.", clearBestTimes);
+$("#expBtn").onclick = exportProfile; $("#impBtn").onclick = () => $("#impFile").click(); $("#impFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; importFile(f); };
+function renderProfile() {
+  const ri = rankIdx(profile.sp);
+  $("#prBody").innerHTML = `<div class="box"><div class="hero">${emb(profile.name[0].toUpperCase(), eqOf("frame"))}<div><b>${profile.name}${badgeHTML(eqOf("badge"))}</b><small>${RANKS[ri][0]} · ${RANKS[ri][1]} · ${profile.sp} SP</small></div></div>
+    <div class="fld"><input id="nameIn" maxlength="20" value="${profile.name}" aria-label="Display name"><button class="btn" id="nameSave">Save</button></div></div>
+    <div class="kv"><div><b>${profile.sp}</b><span>SP</span></div><div><b>${profile.streak.count}</b><span>Current streak (best ${profile.streak.best})</span></div>
+    <div><b>${profile.completed}</b><span>Puzzles completed</span></div><div><b style="font-size:.95rem">${saverText().replace("Streak Saver ", "")}</b><span>Streak Saver</span></div></div>
+    <div class="box mut">Player ID: ${profile.id}<br>This guest profile lives only in this browser on this device. Names are not globally unique, and clearing browser data removes the profile.</div>`;
+  $("#nameSave").onclick = () => {
+    const n = $("#nameIn").value.trim().replace(/[<>&"']/g, "");
+    if (n.length < 3) { bad("Name must be at least 3 characters"); return; }
+    profile.name = n; store(PROF, profile); renderProfile(); toast("Name saved");
+  };
+}
+function buildDropdown() {
+  const dd = $("#dd"), m = $("#ddm");
+  DIFFS.forEach(d => { const li = document.createElement("li"); li.dataset.d = d; li.setAttribute("role", "option"); li.innerHTML = NAMES[d]; li.onclick = () => { selDiff = d; $("#ddl").textContent = NAMES[d]; m.querySelectorAll("li").forEach(x => x.classList.toggle("on", x === li)); dd.classList.remove("open"); newPreview(); }; m.appendChild(li); });
+  m.firstChild.classList.add("on");
+  $("#ddb").onclick = e => { e.stopPropagation(); dd.classList.toggle("open"); };
+  document.addEventListener("click", () => dd.classList.remove("open"));
+}
+$("#playnow").onclick = () => inProgress() ? confirmThen("Start a new game?", "Your unfinished game will be lost. Use Continue to keep it.", () => startGame(selDiff)) : startGame(selDiff);
+$("#cont").onclick = () => show("game");
+$("#back").onclick = () => show("play");
+$("#setBack").onclick = () => show(prevPage);
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => show(b.dataset.p));
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
+
+/* ---------- Movable toolbar ---------- */
+const DOCKS = ["top", "bottom", "left", "right"];
+function setDock(d, persist) {
+  if (!DOCKS.includes(d)) d = "bottom";
+  $("#gmid").dataset.dock = d; if (persist) { pref.dock = d; store(PREF, pref); }
+}
+const nearestEdge = (x, y) => { const d = {top: y, bottom: innerHeight - y, left: x, right: innerWidth - x}; return DOCKS.reduce((a, k) => d[k] < d[a] ? k : a); };
+(function () {
+  const g = $("#grip"), gh = $("#ghost"), dz = $("#dz"); let drag = false, moved = false, sx = 0, sy = 0, cur = null;
+  const stop = () => { drag = false; dz.classList.remove("on"); gh.style.display = "none"; };
+  g.addEventListener("pointerdown", e => { drag = true; moved = false; cur = null; sx = e.clientX; sy = e.clientY; g.setPointerCapture(e.pointerId); e.preventDefault(); });
+  g.addEventListener("pointermove", e => {
+    if (!drag || (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 8)) return; // small wobbles are ignored
+    moved = true; dz.classList.add("on"); gh.style.display = "block"; gh.style.left = e.clientX + "px"; gh.style.top = e.clientY + "px";
+    cur = nearestEdge(e.clientX, e.clientY); dz.querySelectorAll("i").forEach(i => i.classList.toggle("hot", i.dataset.s === cur));
+  });
+  g.addEventListener("pointerup", () => { const ok = drag && moved && cur; stop(); if (ok) setDock(cur, true); });
+  g.addEventListener("pointercancel", stop);
+  g.addEventListener("keydown", e => { const m = {ArrowUp: "top", ArrowDown: "bottom", ArrowLeft: "left", ArrowRight: "right"}[e.key]; if (m) { e.preventDefault(); e.stopPropagation(); setDock(m, true); } });
+})();
+
+window.addEventListener("storage", e => { // another tab changed the profile: adopt it instead of overwriting it later
+  if (e.key !== PROF || !e.newValue) return;
+  try { profile = normalizeProfile(JSON.parse(e.newValue), Date.now()); if (!["game", "settings"].includes(page) && !modalOpen) show(page); } catch (x) {}
+});
+setInterval(() => { if (page !== "game" && !modalOpen) { tickStreak(); if (page === "play") renderPlay(); } }, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tickStreak(); });
+
 /* ---------- Boot ---------- */
 (function init() {
-  const pref = load(PREF, {}); if (pref.theme) document.documentElement.dataset.theme = pref.theme; if (pref.auto === false) auto = false;
-  buildBoard();
+  pref = load(PREF, {}); if (pref.auto === false) auto = false;
+  profile = loadProfile(); applyTheme(); buildBoard(); buildPreview(); buildDropdown(); setDock(pref.dock);
   const saved = load(SAVE, null);
-  if (saved && saved.sol && saved.v && saved.v.length === 81 && !saved.won) { S = saved; S.paused = false; afterLoad(); toast("Welcome back! Progress restored."); }
-  else startGame("medium");
+  if (saved && saved.sol && saved.v && saved.v.length === 81 && !saved.won && !saved.v.every((x, i) => x === saved.sol[i])) { S = saved; S.paused = true; S.cr = S.cr || {}; S.id = S.id || uid(); if (!DIFFS.includes(S.diff)) S.diff = "easy"; afterLoad(); }
+  show("play"); newPreview();
 })();
 </script>
 </body>
