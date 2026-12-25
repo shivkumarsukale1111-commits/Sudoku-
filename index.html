@@ -558,7 +558,7 @@ function showBreakdown(r) {
   r.events.forEach(e => { if (e.t === "promo") h += `<div class="bdn up">⬆ Promoted to ${RANKS[e.to][0]} · ${RANKS[e.to][1]} (+${e.bonus} SP reward)</div>`; });
   (r.cosmetics.unlocked || []).forEach(id => { h += `<div class="bdn up">🎁 Unlocked: ${cosById(id).name}</div>`; });
   h += `<div class="bdn">Now ${r.sp} SP · ${RANKS[r.rank][0]}</div>`;
-  showModal("Puzzle solved! 🎉", "", [["Play again", pickDifficulty, "pri"], ["Close", null]]);
+showModal("Puzzle solved! 🎉", "", [["Play again", pickDiffModal, "pri"], ["Home", () => show("play")], ["Close", null]]);
   $("#card p").innerHTML = '<div class="bd">' + h + "</div>";
 }
 function togglePause(force) {
