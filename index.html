@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7072241658985632"
-     crossorigin="anonymous"></script>
-<title>Sudoku</title>
+<title>Sudoku Grandmaster – Free Online Sudoku with Ranks &amp; Streaks</title>
+<meta name="description" content="Play free online Sudoku with 5 graded difficulties, an SP rank system from Bronze to Diamond, daily streaks, stats tracking and unlockable custom themes.">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7072241658985632" crossorigin="anonymous"></script>
 <style>
 :root{--bg:#0e0f11;--panel:#17191d;--cell:#1b1e23;--line:#2c3037;--box:#6b7280;--txt:#e8eaed;--mut:#8b919b;--acc:#7dd3c0;--accb:rgba(125,211,192,.22);--peer:#22262c;--same:rgba(125,211,192,.14);--given:#f3f4f6;--user:#7dd3c0;--err:#ff6b6b;--errb:rgba(255,107,107,.18)}
 [data-theme=light]{--bg:#f1efe9;--panel:#fff;--cell:#fbfaf7;--line:#d9d6cd;--box:#4b5563;--txt:#1f2328;--mut:#6b7280;--acc:#0f766e;--accb:rgba(15,118,110,.22);--peer:#eeece5;--same:rgba(15,118,110,.14);--given:#111827;--user:#0f766e;--err:#d92d20;--errb:rgba(217,45,32,.14)}
@@ -193,6 +193,18 @@ body.ingame{padding:0;overflow:hidden}body.ingame #toast{bottom:auto;top:max(60p
 
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* guide + footer */
+.guide{margin-top:32px;line-height:1.65;color:var(--txt)}
+.guide section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.guide h2{margin:0 0 8px;font-size:1.2rem}.guide h3{margin:14px 0 4px;font-size:1rem;color:var(--acc)}
+.guide p,.guide ul{margin:8px 0}.guide ul{padding-left:20px}
+.guide .tw{overflow-x:auto}.guide table{width:100%;border-collapse:collapse;font-size:.85rem}
+.guide th,.guide td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.guide th{background:var(--cell)}
+.guide kbd{font:inherit;font-size:.85em;background:var(--cell);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+.guide-note{color:var(--mut);font-size:.85rem}
+.foot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:.85rem}
+.foot a{color:var(--mut)}.foot a:hover{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -224,6 +236,65 @@ body.ingame{padding:0;overflow:hidden}body.ingame #toast{bottom:auto;top:max(60p
     <button class="cta" id="playnow">Play Now</button>
     <button class="btn" id="cont" hidden style="flex-direction:row;width:min(86vw,300px);padding:13px"></button>
   </div>
+  <article class="guide">
+    <section>
+      <h2>How to play Sudoku</h2>
+      <p>A Sudoku board has 81 cells in nine rows, nine columns and nine 3×3 boxes. Fill the empty cells so that every row, every column and every box contains the digits 1 to 9 exactly once. You never need arithmetic: each placement follows from what is already on the board.</p>
+      <p>Choose a difficulty, press Play Now, tap a cell and then tap a number. The number pad shows how many of each digit are still to be placed. With auto-check on, wrong entries are flagged and counted as mistakes.</p>
+      <ul>
+        <li><b>Notes mode</b> lets you pencil small candidate digits into a cell. Placing a number removes that candidate from the notes in its row, column and box.</li>
+        <li><b>Undo and redo</b> step back and forward through your moves.</li>
+        <li><b>Dockable toolbar:</b> drag the grip to the top, bottom, left or right edge of the screen to suit your hand or monitor.</li>
+        <li><b>Keyboard:</b> <kbd>1</kbd>–<kbd>9</kbd> enter numbers, arrow keys move, <kbd>Backspace</kbd>, <kbd>Delete</kbd> or <kbd>0</kbd> erase, <kbd>N</kbd> toggles notes, <kbd>H</kbd> gives a hint and <kbd>P</kbd> pauses. <kbd>Ctrl/⌘</kbd>+<kbd>Z</kbd> undoes; <kbd>Ctrl/⌘</kbd>+<kbd>Y</kbd> or <kbd>Shift</kbd>+<kbd>Z</kbd> redoes.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Difficulty levels explained</h2>
+      <p>The number of starting clues is a poor measure of difficulty, so each new puzzle is also graded by the logic it needs. Every puzzle has exactly one solution.</p>
+      <div class="tw"><table>
+        <tr><th>Level</th><th>Clues (approx.)</th><th>Base SP</th><th>What the grader looks for</th></tr>
+        <tr><td>Easy</td><td>40</td><td>+10</td><td>Naked Singles solve the whole grid</td></tr>
+        <tr><td>Medium</td><td>34</td><td>+20</td><td>Hidden Singles are also needed</td></tr>
+        <tr><td>Hard</td><td>30</td><td>+35</td><td>Singles stall with a few to 30 cells left; limited search</td></tr>
+        <tr><td>Expert</td><td>25</td><td>+50</td><td>Singles leave at least 33 cells; moderate search</td></tr>
+        <tr><td>Extreme</td><td>24</td><td>+75</td><td>Singles leave at least 33 cells; very deep search</td></tr>
+      </table></div>
+      <p class="guide-note">“Search depth” is how many positions the computer solver visits when it has to try possibilities. These are targets: if the generator cannot match one after many attempts, it still gives you a valid puzzle.</p>
+    </section>
+    <section>
+      <h2>Ranks, SP and streaks</h2>
+      <p>Solving puzzles earns SP, and your SP total sets your rank. Each promotion also pays an SP reward, including when you climb back after a drop.</p>
+      <div class="tw"><table>
+        <tr><th>Rank</th><th>SP needed</th><th>Cosmetic unlocks</th></tr>
+        <tr><td>Bronze I</td><td>0</td><td>—</td></tr>
+        <tr><td>Bronze II</td><td>100</td><td>—</td></tr>
+        <tr><td>Bronze III</td><td>250</td><td>—</td></tr>
+        <tr><td>Silver I</td><td>450</td><td>Silver Profile Frame</td></tr>
+        <tr><td>Silver II</td><td>700</td><td>Slate &amp; Silver Board</td></tr>
+        <tr><td>Silver III</td><td>1,000</td><td>Custom Number Font, Silver Badge</td></tr>
+        <tr><td>Gold I</td><td>1,400</td><td>Royal Gold Board</td></tr>
+        <tr><td>Gold II</td><td>1,900</td><td>Gold Profile Frame, Handwritten Number Font</td></tr>
+        <tr><td>Gold III</td><td>2,500</td><td>Completion Animations, Master Crown Badge</td></tr>
+        <tr><td>Diamond</td><td>3,200</td><td>Diamond Prism Board, Animated Diamond Frame, Crystal Victory Celebration</td></tr>
+      </table></div>
+      <h3>Bonuses</h3>
+      <p>Finish without hints for +5 SP, without mistakes for +5 SP, and beat your best time on that difficulty for +5 SP (your first solve counts). Higher ranks add a completion bonus, while each hint costs 5 SP.</p>
+      <h3>Daily streaks and the Streak Saver</h3>
+      <p>Your first correct number of the day keeps your streak going. The Streak Saver automatically covers one missed day. A new one is issued on a fixed 48-hour cycle, and you can only hold one. If a day is missed with no saver, the streak resets and you lose 30 SP, then 10 SP for each further inactive day. This can lower your rank; cosmetics stay unlocked unless your SP reaches zero.</p>
+    </section>
+    <section>
+      <h2>Essential Sudoku strategies</h2>
+      <h3>Cross-hatching</h3>
+      <p>Pick a digit and a box. Cross out every row and column that already contains that digit. If only one empty cell in the box survives, the digit goes there. Start with digits that already appear often.</p>
+      <h3>Naked Singles</h3>
+      <p>Look at one empty cell and rule out every digit found in its row, column and box. If just one candidate remains, place it.</p>
+      <h3>Hidden Singles</h3>
+      <p>A cell may have several candidates, yet be the only place in its row, column or box where a particular digit can go. Check each unit digit by digit to find these.</p>
+      <h3>Naked Pairs with Notes</h3>
+      <p>Switch on Notes and record candidates carefully. If two cells in the same unit both contain only the same two digits, say 4 and 7, those digits must occupy those two cells. You can remove 4 and 7 from every other cell in that unit, which often reveals a new single.</p>
+    </section>
+  </article>
+  <footer class="foot"><a href="/about.html">About</a><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Use</a><a href="/contact.html">Contact</a></footer>
 </section>
 <section id="pg-ranks" class="page"><div class="phead"><h2>Ranks</h2><button class="ib" data-go="settings" aria-label="Settings">⚙</button></div><div id="rkTop"></div><div id="rkList"></div></section>
 <section id="pg-stats" class="page"><div class="phead"><h2>Stats</h2><button class="ib" data-go="settings" aria-label="Settings">⚙</button></div><div class="tabs" id="stTabs"></div><div id="stBody"></div></section>

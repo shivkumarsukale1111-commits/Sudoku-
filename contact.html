@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact – Sudoku Grandmaster</title>
+<meta name="description" content="Contact Sudoku Grandmaster with feedback, bug reports or questions.">
+<script>
+var t;try{t=JSON.parse(localStorage.getItem("sudoku-pref-v1")).theme}catch(e){}
+if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+document.documentElement.dataset.theme=t;
+</script>
+<style>
+:root{--bg:#0e0f11;--panel:#17191d;--cell:#1b1e23;--line:#2c3037;--box:#6b7280;--txt:#e8eaed;--mut:#8b919b;--acc:#7dd3c0;--accb:rgba(125,211,192,.22);--peer:#22262c;--same:rgba(125,211,192,.14);--given:#f3f4f6;--user:#7dd3c0;--err:#ff6b6b;--errb:rgba(255,107,107,.18)}
+[data-theme=light]{--bg:#f1efe9;--panel:#fff;--cell:#fbfaf7;--line:#d9d6cd;--box:#4b5563;--txt:#1f2328;--mut:#6b7280;--acc:#0f766e;--accb:rgba(15,118,110,.22);--peer:#eeece5;--same:rgba(15,118,110,.14);--given:#111827;--user:#0f766e;--err:#d92d20;--errb:rgba(217,45,32,.14)}
+body{margin:0;padding:20px 14px;background:var(--bg);color:var(--txt);font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;line-height:1.65}
+main{max-width:700px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+h1{margin:.4em 0;font-size:1.6rem}h2{font-size:1.1rem;margin:1.4em 0 .3em}
+a{color:var(--acc);overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<a href="/">← Back to Game</a>
+<h1>Contact</h1>
+<p>For feedback, bug reports or questions, email Shivkumar Sukale at <a href="mailto:shivkumarsukale1111@gmail.com">shivkumarsukale1111@gmail.com</a>.</p>
+<p>For a bug report, please include your device, browser, the difficulty you were playing and what happened.</p>
+</main>
+</body>
+</html>
