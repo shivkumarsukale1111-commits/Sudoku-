@@ -584,6 +584,13 @@ function closeModal() { modalOpen = false; $("#modal").classList.remove("on"); }
 const confirmThen = (title, text, fn) => showModal(title, text, [["Cancel", null], ["Confirm", fn, "pri"]], true);
 const inProgress = () => S && !S.won && (S.hist.length > 0 || S.time > 5);
 function pickDifficulty() { show("play"); }
+  function pickDiffModal() {
+  showModal("Choose difficulty", "Pick a level to start right away.", [
+    ...DIFFS.map(d => [NAMES[d], () => startGame(d), d === S.diff ? "pri" : ""]),
+    ["Back", () => S.result && showBreakdown(S.result)]
+  ]);
+  }
+  
 /* ---------- Wiring ---------- */
 $("#undo").onclick = undo; $("#redo").onclick = redo; $("#hint").onclick = hint;
 $("#notes").onclick = () => { notesMode = !notesMode; render(); toast("Notes mode " + (notesMode ? "on" : "off")); };
